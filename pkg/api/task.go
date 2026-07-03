@@ -9,11 +9,11 @@ import (
 	"github.com/andidu/go-final-1/pkg/model"
 )
 
-type OkResponse struct {
+type OkPostTaskResponse struct {
 	ID int64 `json:"id"`
 }
 
-type ErrorResponse struct {
+type ErrorPostTaskResponse struct {
 	Err string `json:"error"`
 }
 
@@ -54,7 +54,7 @@ func addTaskHandler(response http.ResponseWriter, request *http.Request) {
 func replyOK(response http.ResponseWriter, id int64) error {
 	response.Header().Set("Content-Type", "application/json")
 
-	res := OkResponse{
+	res := OkPostTaskResponse{
 		ID: id,
 	}
 	return json.NewEncoder(response).Encode(res)
@@ -63,7 +63,7 @@ func replyOK(response http.ResponseWriter, id int64) error {
 func replyErr(response http.ResponseWriter, err string) error {
 	response.Header().Set("Content-Type", "application/json")
 
-	res := ErrorResponse{
+	res := ErrorPostTaskResponse{
 		Err: err,
 	}
 	return json.NewEncoder(response).Encode(res)
