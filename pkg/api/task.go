@@ -1,0 +1,102 @@
+package api
+
+import (
+	"encoding/json"
+	"net/http"
+	"time"
+
+	"github.com/andidu/go-final-1/pkg/db"
+	"github.com/andidu/go-final-1/pkg/model"
+)
+
+type OkResponse struct {
+	ID int64 `json:"id"`
+}
+
+type ErrorResponse struct {
+	Err string `json:"error"`
+}
+
+func TaskHandler(response http.ResponseWriter, request *http.Request) {
+	switch request.Method {
+	case http.MethodPost:
+		addTaskHandler(response, request)
+	}
+}
+
+func addTaskHandler(response http.ResponseWriter, request *http.Request) {
+	var task model.Task
+	err := json.NewDecoder(request.Body).Decode(&task)
+	if err != nil {
+		replyErr(response, "ошибка десериализации JSON")
+		return
+	}
+
+	if task.Title == "" {
+		replyErr(response, "Не указан заголовок задачи")
+		return
+	}
+
+	err = checkDate(&task)
+	if err != nil {
+		replyErr(response, "Дата представлена в формате, отличном от 20060102")
+		return
+	}
+
+	id, err := AddTask(&task)
+	if err != nil {
+		replyErr(response, "Правило повторения указано в неправильном формате")
+	}
+
+	replyOK(response, id)
+}
+
+func replyOK(response http.ResponseWriter, id int64) error {
+	response.Header().Set("Content-Type", "application/json")
+
+	res := OkResponse{
+		ID: id,
+	}
+	return json.NewEncoder(response).Encode(res)
+}
+
+func replyErr(response http.ResponseWriter, err string) error {
+	response.Header().Set("Content-Type", "application/json")
+
+	res := ErrorResponse{
+		Err: err,
+	}
+	return json.NewEncoder(response).Encode(res)
+}
+
+func checkDate(task *model.Task) error {
+	now := time.Now()
+	if task.Date == "" {
+		task.Date = now.Format(ProjectTimestampPattern)
+	}
+
+	t, err := time.Parse(ProjectTimestampPattern, task.Date)
+	if err != nil {
+		return err
+	}
+
+	if task.Repeat != "" {
+		next, err := NextDate(now, task.Date, task.Repeat)
+		if err != nil {
+			return err
+		}
+
+		if now.Truncate(time.Hour * 24).After(t) {
+			task.Date = next
+		}
+	} else {
+		if now.After(t) {
+			task.Date = now.Format(ProjectTimestampPattern)
+		}
+	}
+	return nil
+}
+
+func AddTask(task *model.Task) (int64, error) {
+	return db.SchDB.Insert(task)
+}

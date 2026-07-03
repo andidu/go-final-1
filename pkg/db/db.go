@@ -35,6 +35,9 @@ func InitDb(dbFile string) error {
 		fmt.Println("Unable to open DB", err)
 		return err
 	}
+	SchDB = Scheduler{
+		DB: db,
+	}
 	if install {
 		return initializeDb(db)
 	}

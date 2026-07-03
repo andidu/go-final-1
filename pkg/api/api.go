@@ -10,6 +10,7 @@ func CreateHandler() http.Handler {
 	router := http.NewServeMux()
 	router.Handle("/", http.FileServer(http.Dir("web")))
 	router.HandleFunc("/api/nextdate", nextDayHandler)
+	router.HandleFunc("/api/task", addTaskHandler)
 	return router
 }
 
