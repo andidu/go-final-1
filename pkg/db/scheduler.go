@@ -82,3 +82,32 @@ func (sch Scheduler) GetLatest(search string, date time.Time) ([]model.Task, err
 
 	return tasks, err
 }
+
+func (sch Scheduler) GetById(id int) (model.Task, error) {
+	rows := sch.DB.QueryRow("SELECT * FROM scheduler WHERE id == :id",
+		sql.Named("id", id),
+	)
+
+	task := model.Task{}
+	err := rows.Scan(&task.ID, &task.Date, &task.Title, &task.Comment, &task.Repeat)
+	if err != nil {
+		return model.Task{}, err
+	}
+
+	return task, nil
+}
+
+func (sch Scheduler) Update(task model.Task) error {
+	_, err := sch.DB.Exec("UPDATE scheduler SET title=:title, date=:date, comment=:comment, repeat=:repeat WHERE id == :id",
+		sql.Named("id", task.ID),
+		sql.Named("title", task.Title),
+		sql.Named("date", task.Date),
+		sql.Named("comment", task.Comment),
+		sql.Named("repeat", task.Repeat),
+	)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
