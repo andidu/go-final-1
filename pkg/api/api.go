@@ -3,6 +3,8 @@ package api
 import (
 	"net/http"
 	"time"
+
+	"github.com/andidu/go-final-1/pkg/util"
 )
 
 // Returns handler that works as file provider for ../../web
@@ -21,7 +23,7 @@ func nextDayHandler(response http.ResponseWriter, request *http.Request) {
 	date := request.FormValue("date")
 	now := time.Now()
 	if nowParam != "" {
-		nowParamValue, err := time.Parse(ProjectTimestampPattern, nowParam)
+		nowParamValue, err := time.Parse(util.ProjectTimestampPattern, nowParam)
 		if err != nil {
 			response.Write([]byte(err.Error()))
 		}

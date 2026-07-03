@@ -7,6 +7,7 @@ import (
 
 	"github.com/andidu/go-final-1/pkg/db"
 	"github.com/andidu/go-final-1/pkg/model"
+	"github.com/andidu/go-final-1/pkg/util"
 )
 
 type OkPostTaskResponse struct {
@@ -72,10 +73,10 @@ func replyErr(response http.ResponseWriter, err string) error {
 func checkDate(task *model.Task) error {
 	now := time.Now()
 	if task.Date == "" {
-		task.Date = now.Format(ProjectTimestampPattern)
+		task.Date = now.Format(util.ProjectTimestampPattern)
 	}
 
-	t, err := time.Parse(ProjectTimestampPattern, task.Date)
+	t, err := time.Parse(util.ProjectTimestampPattern, task.Date)
 	if err != nil {
 		return err
 	}
@@ -91,7 +92,7 @@ func checkDate(task *model.Task) error {
 		}
 	} else {
 		if now.After(t) {
-			task.Date = now.Format(ProjectTimestampPattern)
+			task.Date = now.Format(util.ProjectTimestampPattern)
 		}
 	}
 	return nil

@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/andidu/go-final-1/pkg/db"
 	"github.com/andidu/go-final-1/pkg/model"
@@ -17,9 +18,20 @@ type ErrorGetTasksResponse struct {
 }
 
 func tasksHandler(response http.ResponseWriter, request *http.Request) {
+	rawSearch := request.FormValue("search")
+	var search string
+	var date time.Time
+
 	response.Header().Set("Content-Type", "application/json")
 
-	tasks, err := db.SchDB.GetLatest()
+	time, err := time.Parse("02.01.2006", rawSearch)
+	if err == nil {
+		date = time
+	} else {
+		search = rawSearch
+	}
+
+	tasks, err := db.SchDB.GetLatest(search, date)
 
 	if err != nil {
 		json.NewEncoder(response).Encode(

@@ -2,10 +2,16 @@ package db
 
 import (
 	"database/sql"
+	"errors"
+	"fmt"
+	"time"
 
 	"github.com/andidu/go-final-1/pkg/model"
+	"github.com/andidu/go-final-1/pkg/util"
 )
 
+var InvalidArgumentsBothNonEmptyError = errors.New("Invalid arguments: both non empty")
+var InvalidDateArgumentError = errors.New("Invalid arguments: unknown date format")
 var latestLimit = 25
 var SchDB Scheduler
 
@@ -28,10 +34,31 @@ func (sch Scheduler) Insert(task *model.Task) (int64, error) {
 	return res.LastInsertId()
 }
 
-func (sch Scheduler) GetLatest() ([]model.Task, error) {
-	rows, err := sch.DB.Query("SELECT * FROM scheduler SORTED LIMIT :limit",
-		sql.Named("limit", latestLimit),
-	)
+func (sch Scheduler) GetLatest(search string, date time.Time) ([]model.Task, error) {
+	if search != "" && !date.IsZero() {
+		return nil, InvalidArgumentsBothNonEmptyError
+	}
+	var rows *sql.Rows
+	var err error
+
+	switch {
+	case search != "":
+		rows, err = sch.DB.Query("SELECT * FROM scheduler WHERE title LIKE :search OR comment LIKE :search ORDER BY date LIMIT :limit",
+			sql.Named("search", "%"+search+"%"),
+			sql.Named("limit", latestLimit),
+		)
+	case !date.IsZero():
+		dbFormattedDate := date.Format(util.ProjectTimestampPattern)
+		fmt.Println("Searching for ", dbFormattedDate)
+		rows, err = sch.DB.Query("SELECT * FROM scheduler WHERE date = :date LIMIT :limit",
+			sql.Named("date", dbFormattedDate),
+			sql.Named("limit", latestLimit),
+		)
+	default:
+		rows, err = sch.DB.Query("SELECT * FROM scheduler ORDER BY date LIMIT :limit",
+			sql.Named("limit", latestLimit),
+		)
+	}
 	if err != nil {
 		return nil, err
 	}

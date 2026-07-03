@@ -6,13 +6,13 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/andidu/go-final-1/pkg/util"
 )
 
 var emptyArgumentError = errors.New("Repeat is empty")
 var unknownFormatError = errors.New("Unknown format")
 var invalidArgumentsError = errors.New("Invalid arguments")
-
-var ProjectTimestampPattern = "20060102"
 
 func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 	if repeat == "" {
@@ -21,7 +21,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 
 	var parts = strings.Split(repeat, " ")
 
-	previousTime, err := time.Parse(ProjectTimestampPattern, dstart)
+	previousTime, err := time.Parse(util.ProjectTimestampPattern, dstart)
 	if err != nil {
 		return "", err
 	}
@@ -76,7 +76,7 @@ func nextDayDate(now time.Time, dstart time.Time, repeatDays string) (string, er
 		result = result.AddDate(0, 0, days)
 	}
 
-	return result.Format(ProjectTimestampPattern), nil
+	return result.Format(util.ProjectTimestampPattern), nil
 }
 
 func nextYearDate(now time.Time, dstart time.Time) (string, error) {
@@ -86,7 +86,7 @@ func nextYearDate(now time.Time, dstart time.Time) (string, error) {
 		result = result.AddDate(1, 0, 0)
 	}
 
-	return result.Format(ProjectTimestampPattern), nil
+	return result.Format(util.ProjectTimestampPattern), nil
 }
 
 func nextWeekDate(now time.Time, dstart time.Time, repeatWeekDays string) (string, error) {
@@ -117,7 +117,7 @@ func nextWeekDate(now time.Time, dstart time.Time, repeatWeekDays string) (strin
 		result = result.AddDate(0, 0, 1)
 	}
 
-	return result.Format(ProjectTimestampPattern), nil
+	return result.Format(util.ProjectTimestampPattern), nil
 }
 
 func nextMonthDate(now time.Time, dstart time.Time, repeatMonthDays string, repeatMonths string) (string, error) {
@@ -194,5 +194,5 @@ func nextMonthDate(now time.Time, dstart time.Time, repeatMonthDays string, repe
 		result = result.AddDate(0, 0, 1)
 	}
 
-	return result.Format(ProjectTimestampPattern), nil
+	return result.Format(util.ProjectTimestampPattern), nil
 }
