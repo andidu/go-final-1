@@ -111,3 +111,11 @@ func (sch Scheduler) Update(task model.Task) error {
 
 	return nil
 }
+
+func (sch Scheduler) DeleteById(id int) error {
+	_, err := sch.DB.Exec("DELETE FROM scheduler WHERE id=:id",
+		sql.Named("id", id),
+	)
+
+	return err
+}

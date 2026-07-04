@@ -14,6 +14,7 @@ func CreateHandler() http.Handler {
 	router.HandleFunc("/api/nextdate", nextDayHandler)
 	router.HandleFunc("/api/task", taskHandler)
 	router.HandleFunc("/api/tasks", tasksHandler)
+	router.HandleFunc("/api/task/done", taskDoneHandler)
 	return router
 }
 

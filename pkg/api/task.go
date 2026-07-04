@@ -12,5 +12,7 @@ func taskHandler(response http.ResponseWriter, request *http.Request) {
 		getTaskHandler(response, request)
 	case http.MethodPut:
 		putTaskHandler(response, request)
+	case http.MethodDelete:
+		deleteTaskHandler(response, request)
 	}
 }
