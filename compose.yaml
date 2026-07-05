@@ -1,0 +1,7 @@
+services:
+  server:
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "7540:7540"
