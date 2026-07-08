@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/andidu/go-final-1/pkg/api"
 	"github.com/andidu/go-final-1/pkg/db"
@@ -13,6 +14,8 @@ func main() {
 	if db.InitDb(dbFileName) != nil {
 		return
 	}
+
+	api.LocalPassword = os.Getenv("TODO_PASSWORD")
 
 	port := server.GetPort()
 	handler := api.CreateHandler()

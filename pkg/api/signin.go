@@ -3,7 +3,6 @@ package api
 import (
 	"encoding/json"
 	"net/http"
-	"os"
 )
 
 type OkSignInResponse struct {
@@ -30,7 +29,7 @@ func signinHandler(response http.ResponseWriter, request *http.Request) {
 		return
 	}
 
-	pass := os.Getenv("TODO_PASSWORD")
+	pass := LocalPassword
 
 	if userPass.Password != pass {
 		json.NewEncoder(response).Encode(ErrorSignInResponse{

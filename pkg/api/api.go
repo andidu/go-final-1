@@ -8,6 +8,9 @@ import (
 	"github.com/andidu/go-final-1/pkg/util"
 )
 
+// Password value from environment. Used to verify user provided password
+var LocalPassword string
+
 // Returns handler that works as file provider for ../../web
 func CreateHandler() http.Handler {
 	router := http.NewServeMux()
