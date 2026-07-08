@@ -21,8 +21,8 @@ var dbSchema = `CREATE TABLE scheduler (
 var defaultDbFileName = "scheduler.db"
 var dbFileNameOverrideKey = "TODO_DBFILE"
 
-// Connects to the db. Creates a new db file if non is present
-func InitDb(dbFile string) error {
+// Connects to the db. Creates a new db file if non is present. The db closure is the responsability of the caller
+func InitDb(dbFile string) (*sql.DB, error) {
 	_, err := os.Stat(dbFile)
 
 	var install bool
@@ -33,15 +33,12 @@ func InitDb(dbFile string) error {
 	db, err := sql.Open("sqlite", dbFile)
 	if err != nil {
 		fmt.Println("Unable to open DB", err)
-		return err
-	}
-	SchDB = Scheduler{
-		DB: db,
+		return nil, err
 	}
 	if install {
-		return initializeDb(db)
+		return db, initializeDb(db)
 	}
-	return nil
+	return db, nil
 }
 
 // Initialized db, creating all required tables

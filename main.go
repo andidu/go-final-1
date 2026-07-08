@@ -11,8 +11,15 @@ import (
 
 func main() {
 	dbFileName := db.GetDbFileName()
-	if db.InitDb(dbFileName) != nil {
+	database, err := db.InitDb(dbFileName)
+	if database != nil {
+		defer database.Close()
+	}
+	if err != nil {
 		return
+	}
+	db.SchDB = db.Scheduler{
+		DB: database,
 	}
 
 	api.LocalPassword = os.Getenv("TODO_PASSWORD")
@@ -21,7 +28,7 @@ func main() {
 	handler := api.CreateHandler()
 	server := server.CreateServer(port, handler)
 
-	var err = server.ListenAndServe()
+	err = server.ListenAndServe()
 	if err != nil {
 		fmt.Println("Unable to start service", err)
 	}
