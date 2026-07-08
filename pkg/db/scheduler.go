@@ -3,7 +3,6 @@ package db
 import (
 	"database/sql"
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/andidu/go-final-1/pkg/model"
@@ -48,7 +47,6 @@ func (sch Scheduler) GetLatest(search string, date time.Time) ([]model.Task, err
 		)
 	case !date.IsZero():
 		dbFormattedDate := date.Format(util.ProjectTimestampPattern)
-		fmt.Println("Searching for ", dbFormattedDate)
 		rows, err = sch.DB.Query("SELECT * FROM scheduler WHERE date = :date LIMIT :limit",
 			sql.Named("date", dbFormattedDate),
 			sql.Named("limit", latestLimit),
