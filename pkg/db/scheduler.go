@@ -10,8 +10,7 @@ import (
 	"github.com/andidu/go-final-1/pkg/util"
 )
 
-var InvalidArgumentsBothNonEmptyError = errors.New("Invalid arguments: both non empty")
-var InvalidDateArgumentError = errors.New("Invalid arguments: unknown date format")
+var ErrInvalidArgumentsBothNonEmpty = errors.New("invalid arguments: both non empty")
 var latestLimit = 25
 var SchDB Scheduler
 
@@ -36,7 +35,7 @@ func (sch Scheduler) Insert(task *model.Task) (int64, error) {
 
 func (sch Scheduler) GetLatest(search string, date time.Time) ([]model.Task, error) {
 	if search != "" && !date.IsZero() {
-		return nil, InvalidArgumentsBothNonEmptyError
+		return nil, ErrInvalidArgumentsBothNonEmpty
 	}
 	var rows *sql.Rows
 	var err error

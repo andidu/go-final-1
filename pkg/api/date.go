@@ -10,13 +10,13 @@ import (
 	"github.com/andidu/go-final-1/pkg/util"
 )
 
-var emptyArgumentError = errors.New("Repeat is empty")
-var unknownFormatError = errors.New("Unknown format")
-var invalidArgumentsError = errors.New("Invalid arguments")
+var ErrEmptyArgument = errors.New("repeat is empty")
+var ErrUnknownFormat = errors.New("unknown format")
+var ErrInvalidArguments = errors.New("invalid arguments")
 
 func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 	if repeat == "" {
-		return "", emptyArgumentError
+		return "", ErrEmptyArgument
 	}
 
 	var parts = strings.Split(repeat, " ")
@@ -28,21 +28,21 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 
 	if parts[0] == "y" {
 		if len(parts) != 1 {
-			return "", invalidArgumentsError
+			return "", ErrInvalidArguments
 		}
 		return nextYearDate(now, previousTime)
 	}
 
 	if parts[0] == "d" {
 		if len(parts) != 2 {
-			return "", invalidArgumentsError
+			return "", ErrInvalidArguments
 		}
 		return nextDayDate(now, previousTime, parts[1])
 	}
 
 	if parts[0] == "m" {
 		if len(parts) > 3 {
-			return "", invalidArgumentsError
+			return "", ErrInvalidArguments
 		}
 		var repeatMonths = ""
 		if len(parts) == 3 {
@@ -53,12 +53,12 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 
 	if parts[0] == "w" {
 		if len(parts) != 2 {
-			return "", invalidArgumentsError
+			return "", ErrInvalidArguments
 		}
 		return nextWeekDate(now, previousTime, parts[1])
 	}
 
-	return "", unknownFormatError
+	return "", ErrUnknownFormat
 }
 
 func nextDayDate(now time.Time, dstart time.Time, repeatDays string) (string, error) {
@@ -67,7 +67,7 @@ func nextDayDate(now time.Time, dstart time.Time, repeatDays string) (string, er
 		return "", err
 	}
 	if days > 400 || days <= 0 {
-		return "", invalidArgumentsError
+		return "", ErrInvalidArguments
 	}
 
 	result := dstart.AddDate(0, 0, days)
@@ -98,7 +98,7 @@ func nextWeekDate(now time.Time, dstart time.Time, repeatWeekDays string) (strin
 			return "", err
 		}
 		if dayParsed < 1 || dayParsed > 7 {
-			return "", invalidArgumentsError
+			return "", ErrInvalidArguments
 		}
 		days[index] = dayParsed % 7 // cast to sunday[0]-saturday[6] week
 	}
@@ -134,7 +134,7 @@ func nextMonthDate(now time.Time, dstart time.Time, repeatMonthDays string, repe
 			return "", err
 		}
 		if dayParsed == 0 || dayParsed > 31 || dayParsed < -2 {
-			return "", invalidArgumentsError
+			return "", ErrInvalidArguments
 		}
 		days[index] = dayParsed
 		antiDays31[index] = dayParsed + 32
@@ -154,7 +154,7 @@ func nextMonthDate(now time.Time, dstart time.Time, repeatMonthDays string, repe
 				return "", err
 			}
 			if monthParsed < 1 || monthParsed > 12 {
-				return "", invalidArgumentsError
+				return "", ErrInvalidArguments
 			}
 			months[index] = monthParsed
 		}
