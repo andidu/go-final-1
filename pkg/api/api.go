@@ -35,14 +35,18 @@ func nextDayHandler(response http.ResponseWriter, request *http.Request) {
 	if nowParam != "" {
 		nowParamValue, err := time.Parse(util.ProjectTimestampPattern, nowParam)
 		if err != nil {
+			response.WriteHeader(http.StatusInternalServerError)
 			response.Write([]byte(err.Error()))
+			return
 		}
 		now = nowParamValue
 	}
 
 	nextDate, err := NextDate(now, date, repeat)
 	if err != nil {
+		response.WriteHeader(http.StatusInternalServerError)
 		response.Write([]byte(err.Error()))
+		return
 	}
 
 	_, err = response.Write([]byte(nextDate))
