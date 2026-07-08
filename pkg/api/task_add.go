@@ -23,24 +23,24 @@ func addTaskHandler(response http.ResponseWriter, request *http.Request) {
 	var task model.Task
 	err := json.NewDecoder(request.Body).Decode(&task)
 	if err != nil {
-		replyErr(response, "ошибка десериализации JSON")
+		replyErr(response, "ошибка десериализации JSON", http.StatusInternalServerError)
 		return
 	}
 
 	if task.Title == "" {
-		replyErr(response, "Не указан заголовок задачи")
+		replyErr(response, "Не указан заголовок задачи", http.StatusBadRequest)
 		return
 	}
 
 	err = checkDate(&task)
 	if err != nil {
-		replyErr(response, "Дата представлена в формате, отличном от 20060102")
+		replyErr(response, "Дата представлена в формате, отличном от 20060102", http.StatusBadRequest)
 		return
 	}
 
 	id, err := AddTask(&task)
 	if err != nil {
-		replyErr(response, "Правило повторения указано в неправильном формате")
+		replyErr(response, "Правило повторения указано в неправильном формате", http.StatusBadRequest)
 	}
 
 	err = replyOK(response, id)
@@ -58,8 +58,9 @@ func replyOK(response http.ResponseWriter, id int64) error {
 	return json.NewEncoder(response).Encode(res)
 }
 
-func replyErr(response http.ResponseWriter, err string) error {
+func replyErr(response http.ResponseWriter, err string, status int) error {
 	response.Header().Set("Content-Type", "application/json")
+	response.WriteHeader(status)
 
 	res := ErrorPostTaskResponse{
 		Err: err,

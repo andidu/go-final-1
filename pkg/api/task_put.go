@@ -16,8 +16,9 @@ type ErrorPutTaskResponse struct {
 	Err string `json:"error"`
 }
 
-func replyPutErr(response http.ResponseWriter, err string) error {
+func replyPutErr(response http.ResponseWriter, err string, status int) error {
 	response.Header().Set("Content-Type", "application/json")
+	response.WriteHeader(status)
 
 	res := ErrorPutTaskResponse{
 		Err: err,
@@ -32,30 +33,30 @@ func putTaskHandler(response http.ResponseWriter, request *http.Request) {
 	err := json.NewDecoder(request.Body).Decode(&task)
 
 	if err != nil {
-		replyPutErr(response, err.Error())
+		replyPutErr(response, err.Error(), http.StatusBadRequest)
 	}
 
 	intId, err := strconv.Atoi(task.ID)
 
 	if err != nil || intId > 2147483647 {
-		replyPutErr(response, "Невалидный ID")
+		replyPutErr(response, "Невалидный ID", http.StatusBadRequest)
 		return
 	}
 	if task.Title == "" {
-		replyPutErr(response, "Не указан заголовок задачи")
+		replyPutErr(response, "Не указан заголовок задачи", http.StatusBadRequest)
 		return
 	}
 
 	err = checkDate(&task)
 	if err != nil {
-		replyPutErr(response, "Дата представлена в формате, отличном от 20060102")
+		replyPutErr(response, "Дата представлена в формате, отличном от 20060102", http.StatusBadRequest)
 		return
 	}
 
 	err = db.SchDB.Update(task)
 
 	if err != nil {
-		replyPutErr(response, err.Error())
+		replyPutErr(response, err.Error(), http.StatusInternalServerError)
 		return
 	}
 

@@ -23,6 +23,7 @@ func getTaskHandler(response http.ResponseWriter, request *http.Request) {
 	var id, err = strconv.Atoi(idStr)
 
 	if err != nil {
+		response.WriteHeader(http.StatusBadRequest)
 		res := ErrorGetTaskResponse{
 			Err: err.Error(),
 		}
@@ -30,6 +31,7 @@ func getTaskHandler(response http.ResponseWriter, request *http.Request) {
 		return
 	}
 	if id > 2147483647 {
+		response.WriteHeader(http.StatusBadRequest)
 		res := ErrorGetTaskResponse{
 			Err: "Id out of bound",
 		}
@@ -40,6 +42,7 @@ func getTaskHandler(response http.ResponseWriter, request *http.Request) {
 	task, err := db.SchDB.GetById(id)
 
 	if err != nil {
+		response.WriteHeader(http.StatusInternalServerError)
 		res := ErrorGetTaskResponse{
 			Err: err.Error(),
 		}

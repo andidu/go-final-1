@@ -22,6 +22,7 @@ func deleteTaskHandler(response http.ResponseWriter, request *http.Request) {
 	var id, err = strconv.Atoi(idStr)
 
 	if err != nil {
+		response.WriteHeader(http.StatusBadRequest)
 		res := ErrorDeleteTaskResponse{
 			Err: err.Error(),
 		}
@@ -31,6 +32,7 @@ func deleteTaskHandler(response http.ResponseWriter, request *http.Request) {
 
 	err = db.SchDB.DeleteById(id)
 	if err != nil {
+		response.WriteHeader(http.StatusInternalServerError)
 		res := ErrorDeleteTaskResponse{
 			Err: err.Error(),
 		}

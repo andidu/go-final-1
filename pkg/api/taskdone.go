@@ -17,8 +17,10 @@ type ErrorTaskDoneResponse struct {
 
 type OkTaskDoneResponse struct{}
 
-func returnError(response http.ResponseWriter, err error) bool {
+func returnError(response http.ResponseWriter, err error, status int) bool {
 	if err != nil {
+		response.WriteHeader(status)
+
 		res := ErrorTaskDoneResponse{
 			Err: err.Error(),
 		}
@@ -33,10 +35,11 @@ func taskDoneHandler(response http.ResponseWriter, request *http.Request) {
 
 	var idStr = request.FormValue("id")
 	var id, err = strconv.Atoi(idStr)
-	if returnError(response, err) {
+	if returnError(response, err, http.StatusBadRequest) {
 		return
 	}
 	if id > 2147483647 {
+		response.WriteHeader(http.StatusBadGateway)
 		res := ErrorGetTaskResponse{
 			Err: "Id out of bound",
 		}
@@ -45,20 +48,20 @@ func taskDoneHandler(response http.ResponseWriter, request *http.Request) {
 	}
 
 	task, err := db.SchDB.GetById(id)
-	if returnError(response, err) {
+	if returnError(response, err, http.StatusInternalServerError) {
 		return
 	}
 
 	if task.Repeat == "" {
 		err = db.SchDB.DeleteById(id)
-		if !returnError(response, err) {
+		if !returnError(response, err, http.StatusInternalServerError) {
 			json.NewEncoder(response).Encode(OkTaskDoneResponse{})
 		}
 		return
 	}
 
 	next, err := NextDate(time.Now(), task.Date, task.Repeat)
-	if returnError(response, err) {
+	if returnError(response, err, http.StatusInternalServerError) {
 		return
 	}
 
@@ -69,7 +72,7 @@ func taskDoneHandler(response http.ResponseWriter, request *http.Request) {
 		Comment: task.Comment,
 		Repeat:  task.Repeat,
 	})
-	if returnError(response, err) {
+	if returnError(response, err, http.StatusInternalServerError) {
 		return
 	}
 
