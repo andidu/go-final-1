@@ -21,7 +21,11 @@ func auth(next http.HandlerFunc) http.HandlerFunc {
 			valid, err = validateToken(token)
 
 			if err != nil || !valid {
-				fmt.Println(err.Error())
+				if err != nil {
+					fmt.Println(err.Error())
+				} else {
+					fmt.Println("token invalid")
+				}
 				http.Error(w, "Authentification required: ", http.StatusUnauthorized)
 				return
 			}
