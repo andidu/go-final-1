@@ -24,6 +24,10 @@ func CreateHandler() http.Handler {
 }
 
 func nextDayHandler(response http.ResponseWriter, request *http.Request) {
+	if request.Method != http.MethodGet {
+		response.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
 	nowParam := request.FormValue("now")
 	repeat := request.FormValue("repeat")
 	date := request.FormValue("date")

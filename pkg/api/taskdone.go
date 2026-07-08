@@ -31,6 +31,11 @@ func returnError(response http.ResponseWriter, err error, status int) bool {
 }
 
 func taskDoneHandler(response http.ResponseWriter, request *http.Request) {
+	if request.Method != http.MethodPost {
+		response.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+
 	response.Header().Set("Content-Type", "application/json")
 
 	var idStr = request.FormValue("id")
