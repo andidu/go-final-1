@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"log"
+	"math"
 	"net/http"
 	"strconv"
 	"time"
@@ -43,7 +44,7 @@ func taskDoneHandler(response http.ResponseWriter, request *http.Request) {
 	if returnError(response, err, http.StatusBadRequest) {
 		return
 	}
-	if id > 2147483647 {
+	if id > math.MaxInt32 {
 		response.WriteHeader(http.StatusBadGateway)
 		res := ErrorGetTaskResponse{
 			Err: "Id out of bound",

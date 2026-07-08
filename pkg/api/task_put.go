@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"log"
+	"math"
 	"net/http"
 	"strconv"
 
@@ -38,7 +39,7 @@ func putTaskHandler(response http.ResponseWriter, request *http.Request) {
 
 	intId, err := strconv.Atoi(task.ID)
 
-	if err != nil || intId > 2147483647 {
+	if err != nil || intId > math.MaxInt32 {
 		replyPutErr(response, "Невалидный ID", http.StatusBadRequest)
 		return
 	}
