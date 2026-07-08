@@ -14,5 +14,7 @@ func taskHandler(response http.ResponseWriter, request *http.Request) {
 		putTaskHandler(response, request)
 	case http.MethodDelete:
 		deleteTaskHandler(response, request)
+	default:
+		http.Error(response, "405 method not allowed", http.StatusMethodNotAllowed)
 	}
 }
