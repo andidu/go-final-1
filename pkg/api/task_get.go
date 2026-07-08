@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -46,5 +47,8 @@ func getTaskHandler(response http.ResponseWriter, request *http.Request) {
 		return
 	}
 
-	json.NewEncoder(response).Encode(task)
+	err = json.NewEncoder(response).Encode(task)
+	if err != nil {
+		log.Printf("failed to write response: %v", err)
+	}
 }

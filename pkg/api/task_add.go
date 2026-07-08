@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"time"
 
@@ -42,7 +43,10 @@ func addTaskHandler(response http.ResponseWriter, request *http.Request) {
 		replyErr(response, "Правило повторения указано в неправильном формате")
 	}
 
-	replyOK(response, id)
+	err = replyOK(response, id)
+	if err != nil {
+		log.Printf("failed to write response: %v", err)
+	}
 }
 
 func replyOK(response http.ResponseWriter, id int64) error {

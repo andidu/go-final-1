@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -72,5 +73,8 @@ func taskDoneHandler(response http.ResponseWriter, request *http.Request) {
 		return
 	}
 
-	json.NewEncoder(response).Encode(OkTaskDoneResponse{})
+	err = json.NewEncoder(response).Encode(OkTaskDoneResponse{})
+	if err != nil {
+		log.Printf("failed to write response: %v", err)
+	}
 }

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"log"
 	"net/http"
 	"time"
 
@@ -37,5 +38,8 @@ func nextDayHandler(response http.ResponseWriter, request *http.Request) {
 		response.Write([]byte(err.Error()))
 	}
 
-	response.Write([]byte(nextDate))
+	_, err = response.Write([]byte(nextDate))
+	if err != nil {
+		log.Printf("failed to write response: %v", err)
+	}
 }

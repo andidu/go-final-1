@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -37,5 +38,8 @@ func deleteTaskHandler(response http.ResponseWriter, request *http.Request) {
 		return
 	}
 
-	json.NewEncoder(response).Encode(OkDeleteTaskResponse{})
+	err = json.NewEncoder(response).Encode(OkDeleteTaskResponse{})
+	if err != nil {
+		log.Printf("failed to write response: %v", err)
+	}
 }
