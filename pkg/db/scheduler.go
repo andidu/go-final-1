@@ -97,7 +97,7 @@ func (sch Scheduler) GetById(id int) (model.Task, error) {
 }
 
 func (sch Scheduler) Update(task model.Task) error {
-	_, err := sch.DB.Exec("UPDATE scheduler SET title=:title, date=:date, comment=:comment, repeat=:repeat WHERE id == :id",
+	res, err := sch.DB.Exec("UPDATE scheduler SET title=:title, date=:date, comment=:comment, repeat=:repeat WHERE id == :id",
 		sql.Named("id", task.ID),
 		sql.Named("title", task.Title),
 		sql.Named("date", task.Date),
@@ -106,6 +106,14 @@ func (sch Scheduler) Update(task model.Task) error {
 	)
 	if err != nil {
 		return err
+	}
+
+	count, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if count == 0 {
+		return errors.New("incorrect id for updating task")
 	}
 
 	return nil
